@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Paunegro GL4ES</string>
-    <string name="config">{&quot;displayName&quot;:&quot;Paunegro GL4ES 1.8.9&quot;,&quot;rendererId&quot;:&quot;opengles2&quot;,&quot;rendererGLPath&quot;:&quot;**|libgl4es_114.so&quot;,&quot;rendererEGLPath&quot;:&quot;libEGL.so&quot;,&quot;dlopenLibPaths&quot;:[],&quot;env&quot;:[],&quot;minMCVer&quot;:&quot;1.8.9&quot;,&quot;maxMCVer&quot;:&quot;1.8.9&quot;}</string>
+    <string name="config">{\"displayName\":\"Paunegro GL4ES 1.8.9\",\"rendererId\":\"opengles2\",\"rendererGLPath\":\"**|libgl4es_114.so\",\"rendererEGLPath\":\"libEGL.so\",\"dlopenLibPaths\":[],\"env\":[],\"minMCVer\":\"1.8.9\",\"maxMCVer\":\"1.8.9\"}</string>
 </resources>

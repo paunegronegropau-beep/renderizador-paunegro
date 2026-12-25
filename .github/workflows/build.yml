@@ -62,6 +62,12 @@ jobs:
           grep -F 'android.app.Activity' "$RUNNER_TEMP/manifest-tree.txt"
           grep -F 'android.intent.action.MAIN' "$RUNNER_TEMP/manifest-tree.txt"
           grep -F 'android.intent.category.LAUNCHER' "$RUNNER_TEMP/manifest-tree.txt"
+      - name: Verify compiled renderer configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/paunegro-resources.txt"
+          python3 scripts/verify-apk-config.py "$RUNNER_TEMP/paunegro-resources.txt"
       - name: Upload installable test APK
         uses: actions/upload-artifact@v4
         with:
