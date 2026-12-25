@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:label="Paunegro GL4ES experimental"
+        android:supportsRtl="true">
+        <!-- Zalith/FCL legacy renderer-plugin V1 metadata. -->
+        <meta-data android:name="fclPlugin" android:value="true" />
+        <meta-data android:name="renderer" android:value="opengles2:libgl4es_114.so:libEGL.so" />
+        <meta-data android:name="des" android:value="Paunegro GL4ES 1.14 (experimental batching off by default in GL4ES; LIBGL_BATCH=1 override)" />
+        <meta-data android:name="pojavEnv" android:value="LIBGL_BATCH=1" />
+        <meta-data android:name="minMCVer" android:value="1.8" />
+        <meta-data android:name="maxMCVer" android:value="1.8.9" />
+    </application>
+</manifest>
