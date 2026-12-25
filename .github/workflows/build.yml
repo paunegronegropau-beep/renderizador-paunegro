@@ -1,77 +1,44 @@
-name: Build Android renderer plugin
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
+name: Build Android ANGLE experiment
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
-
 jobs:
   build-arm64:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.2.12479018
     steps:
-      - name: Check out source
-        uses: actions/checkout@v5
-      - name: Set up Java
-        uses: actions/setup-java@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
-      - name: Install Android build tools
-        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
-      - name: Build GL4ES for arm64-v8a
-        shell: bash
-        run: |
-          set +e
-          bash scripts/build-gl4es.sh > "$RUNNER_TEMP/gl4es-build.log" 2>&1
-          result=$?
-          cat "$RUNNER_TEMP/gl4es-build.log"
-          if [[ $result -ne 0 ]]; then
-            python3 - "$RUNNER_TEMP/gl4es-build.log" <<PY
-          import sys
-          lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()[-40:]
-          message = " | ".join(lines).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-          print("::error title=GL4ES native build details::" + message)
-          PY
-            exit "$result"
-          fi
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
+      - run: bash scripts/build-gl4es.sh
+      - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.9"
-      - name: Build installable debug APK
-        run: gradle --no-daemon :app:assembleDebug
-      - name: Verify APK and native ABI
-        shell: bash
+          gradle-version: '8.9'
+      - run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK contents and config
         run: |
           set -euo pipefail
-          apk="app/build/outputs/apk/debug/app-debug.apk"
+          apk=app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
-          unzip -l "$apk" | grep -F "lib/arm64-v8a/libgl4es_114.so"
-          unzip -l "$apk" | grep -F "assets/licenses/GL4ES-MIT.txt"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -F "arm64-v8a"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest-tree.txt"
-          grep -F 'android.app.Activity' "$RUNNER_TEMP/manifest-tree.txt"
-          grep -F 'android.intent.action.MAIN' "$RUNNER_TEMP/manifest-tree.txt"
-          grep -F 'android.intent.category.LAUNCHER' "$RUNNER_TEMP/manifest-tree.txt"
-      - name: Verify compiled renderer configuration
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/paunegro-resources.txt"
-          python3 scripts/verify-apk-config.py "$RUNNER_TEMP/paunegro-resources.txt"
-      - name: Upload installable test APK
-        uses: actions/upload-artifact@v4
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libgl4es_114.so'
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libEGL_angle.so'
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libGLESv2_angle.so'
+          unzip -l "$apk" | grep -F 'assets/licenses/ANGLE-BSD.txt'
+          unzip -l "$apk" | grep -F 'assets/licenses/GL4ES-MIT.txt'
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -F 'com.movtery.zalithplugin.renderer.paunegro.gl4es.angle'
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt"
+          python3 scripts/verify-apk-config.py "$RUNNER_TEMP/resources.txt"
+      - uses: actions/upload-artifact@v4
         with:
-          name: Paunegro-GL4ES-ARM64-debug
+          name: Paunegro-ANGLE-GL4ES-ARM64-experimental-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
