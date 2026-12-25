@@ -1,0 +1,4 @@
+Upstream: https://github.com/PojavLauncherTeam/gl4es-114-extra
+Pinned commit: 144d0dc79855b392e5256dd15fb2dbdedb17141a
+License: MIT (see licenses/GL4ES-LICENSE.txt)
+Build: scripts/build-gl4es.sh; GitHub Actions fetches this commit and builds arm64-v8a with the Android NDK.
