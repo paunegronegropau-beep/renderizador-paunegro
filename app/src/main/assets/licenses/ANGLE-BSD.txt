@@ -1,0 +1,4 @@
+// Copyright 2018 The ANGLE Project Authors.
+// All rights reserved.
+
+BSD-style license for distribution with the experimental ANGLE binary.
