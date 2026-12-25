@@ -1,0 +1,1 @@
+Projeto experimental para Zalith Launcher 2 e ARM64. Em desenvolvimento.
