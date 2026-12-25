@@ -12,7 +12,7 @@ for line in lines[starts[0] + 1:]:
         values.append(m.group(1))
 if not values:
     raise SystemExit("No string/config value found in APK")
-expected = {"displayName": "Paunegro GL4ES 1.8.9", "rendererId": "opengles2", "rendererGLPath": "**|libgl4es_114.so", "rendererEGLPath": "libEGL.so", "dlopenLibPaths": [], "env": [], "minMCVer": "1.8.9", "maxMCVer": "1.8.9"}
+expected = {"displayName": "Paunegro GL4ES Diagnostico", "rendererId": "opengles2", "rendererGLPath": "**|libgl4es_114.so", "rendererEGLPath": "libEGL.so", "dlopenLibPaths": [], "env": [], "minMCVer": "1.8.9", "maxMCVer": "1.8.9"}
 for raw in values:
     try:
         config = json.loads(raw)

@@ -42,6 +42,26 @@ if "#include <ctype.h>" not in source:
     path.write_text(source.replace(marker, marker + "#include <ctype.h>\n", 1))
 PY
 
+# Diagnostic only: report native initialization stages without creating or changing a context.
+python3 - "$SOURCE_DIR/src/gl/init.c" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+def once(old, new):
+    global s
+    if s.count(old) != 1:
+        raise SystemExit('Diagnostic patch anchor missing or duplicated: ' + old[:50])
+    s = s.replace(old, new, 1)
+once('#include <stdio.h>\n', '#include <stdio.h>\n#include <stdlib.h>\n')
+once('static int inited = 0;', 'static int inited = 0;\n\n__attribute__((constructor)) static void paunegro_diag_loaded(void) {\n    fprintf(stderr, "[PaunegroDiag] library constructor reached\\n");\n    fflush(stderr);\n}')
+once('void initialize_gl4es() {', 'void initialize_gl4es() {\n    fprintf(stderr, "[PaunegroDiag] initialize_gl4es entered\\n");\n    fflush(stderr);')
+once('    load_libs();', '    fprintf(stderr, "[PaunegroDiag] before load_libs\\n"); fflush(stderr);\n    load_libs();\n    fprintf(stderr, "[PaunegroDiag] after load_libs\\n"); fflush(stderr);')
+once('    GetHardwareExtensions(gl4es_notest);', '    fprintf(stderr, "[PaunegroDiag] before hardware extensions\\n"); fflush(stderr);\n    GetHardwareExtensions(gl4es_notest);\n    fprintf(stderr, "[PaunegroDiag] after hardware extensions\\n"); fflush(stderr);')
+once('    gl_init();', '    fprintf(stderr, "[PaunegroDiag] before gl_init\\n"); fflush(stderr);\n    gl_init();\n    fprintf(stderr, "[PaunegroDiag] after gl_init\\n"); fflush(stderr);')
+p.write_text(s)
+PY
+
 "$NDK_BUILD" \
   NDK_PROJECT_PATH="$SOURCE_DIR" \
   APP_BUILD_SCRIPT="$SOURCE_DIR/Android.mk" \

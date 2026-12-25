@@ -7,11 +7,11 @@ android {
  compileSdk = 34
 
  defaultConfig {
- applicationId = "com.movtery.zalithplugin.renderer.paunegro.gl4es"
+ applicationId = "com.movtery.zalithplugin.renderer.paunegro.gl4es.diag"
  minSdk = 26
  targetSdk = 34
- versionCode = 3
- versionName = "0.1.2"
+ versionCode = 1
+ versionName = "0.1.3-diagnostico"
 
  ndk {
  abiFilters += listOf("arm64-v8a")
