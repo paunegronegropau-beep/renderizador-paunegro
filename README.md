@@ -1,24 +1,21 @@
 # Paunegro GL4ES para ZalithLauncher 2
 
-Plugin Android V2 que empacota GL4ES para **Minecraft Java Forge 1.8.9** em dispositivos **Android ARM64**. O APK é montado para a ABI `arm64-v8a`, que corresponde ao ARM64 do seu celular.
+Plugin inicial de renderer GL4ES para o perfil Forge 1.8.9. Ele empacota a biblioteca GL4ES 1.1.4-extra para `arm64-v8a` e registra a configuração V2 do ZalithLauncher. O alvo de aparelho é Android 14 com Mali-G57, mas a biblioteca usa o EGL/GLES do próprio Android; não há ajuste ou benchmark específico para essa GPU.
 
-## O que ele é (e o que não é)
+## Como compilar e instalar para teste
 
-Este projeto não inventa um backend gráfico novo nem altera os shaders do jogo. Ele empacota uma versão licenciada do GL4ES, uma camada OpenGL sobre OpenGL ES, e registra o renderer pelo formato V2 do ZalithLauncher 2. O dispositivo continua usando as bibliotecas EGL/GLES do Android. Não há patch específico para a Mali-G57 e não prometemos aumento de FPS: compatibilidade e desempenho só podem ser julgados depois de testar no aparelho.
+1. Abra [GitHub Actions](../../actions/workflows/build.yml) e baixe o artefato `Paunegro-GL4ES-ARM64-debug` da execução concluída.
+2. Instale `app-debug.apk` no celular e habilite a instalação de APKs para o app que abriu o arquivo.
+3. No ZalithLauncher 2, escolha `Paunegro GL4ES · Forge 1.8.9` como renderer e teste uma instalação Forge 1.8.9.
 
-## Build e teste
+O APK é de **debug**, assinado com a chave de teste automática do Android Gradle Plugin. Não é um lançamento de produção. O primeiro teste precisa ser no aparelho: este projeto não tem acesso ao celular, e a compilação não demonstra que o launcher carrega o renderer nem mede FPS.
 
-O GitHub Actions compila o GL4ES a partir do commit fixado, monta um APK de depuração instalável e verifica a assinatura, a ABI ARM64, o registro V2 e a licença incluída. O APK de teste fica no artefato `Paunegro-GL4ES-ARM64-debug` da execução mais recente de **Actions** (retenção de 30 dias).
+## Base e compatibilidade
 
-1. Baixe `app-debug.apk` do artefato da execução concluída.
-2. Instale o APK no Android e abra o ZalithLauncher 2.
-3. Escolha **Paunegro GL4ES 1.8.9** como renderer para uma instância Forge 1.8.9.
-4. Teste primeiro sem mods e depois com sua configuração usual; se fechar, guarde o log do launcher.
+- Configuração: metadados do plugin Renderer V2 do ZalithLauncher.
+- Renderer: `PojavLauncherTeam/gl4es-114-extra`, commit `144d0dc79855b392e5256dd15fb2dbdedb17141a`, licença MIT.
+- ABI empacotada: `arm64-v8a`; API Android mínima 26; NDK 27.2.12479018; Gradle 8.9; Java 17.
+- O script aplica somente uma correção de compilação temporária ao snapshot upstream: inclui `<ctype.h>` onde `isdigit()` era usado sem declaração. O código upstream baixado não é alterado no repositório.
+- GL4ES traduz chamadas OpenGL legadas para OpenGL ES; isso não garante melhora de FPS, compatibilidade com todos os mods/shaders, nem estabilidade na Mali-G57.
 
-O build automatizado valida o pacote, mas não executa Minecraft. Ainda é necessário confirmar a inicialização e a estabilidade no celular com Mali-G57 MP1.
-
-## Base e licenças
-
-- Protocolo do plugin V2: [ZalithLauncher/RendererPlugin-v2](https://github.com/ZalithLauncher/RendererPlugin-v2).
-- Biblioteca nativa: [PojavLauncherTeam/gl4es-114-extra](https://github.com/PojavLauncherTeam/gl4es-114-extra), no commit indicado em [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-- Licença MIT original do GL4ES é copiada para dentro do APK durante o build.
+O workflow valida a biblioteca ELF ARM64, assina o APK de debug e verifica a presença da biblioteca e da licença no pacote. Isso ainda não substitui o teste no ZalithLauncher e no aparelho.
