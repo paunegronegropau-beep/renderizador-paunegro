@@ -27,8 +27,14 @@ jobs:
 
       - name: Install pinned Android build tools
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          set +e
+          yes | sdkmanager --licenses > /dev/null 2>&1
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" > /tmp/sdk-setup.log 2>&1
+          rc=$?
+          if [ "$rc" != "0" ]; then
+            python3 -c 'from pathlib import Path; s=Path("/tmp/sdk-setup.log").read_text(errors="replace")[-3000:]; print("::error::"+s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit "$rc"
+          fi
 
       - name: Build pinned GL4ES native library
         shell: bash
