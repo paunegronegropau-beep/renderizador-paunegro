@@ -1,0 +1,73 @@
+name: Build Android renderer plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Static project checks
+        run: python3 scripts/validate-project.py
+
+      - name: Install pinned Android build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Build pinned GL4ES native library
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK path not set}}"
+          export ANDROID_NDK_HOME="$sdk_root/ndk/27.2.12479018"
+          export CMAKE="$sdk_root/cmake/3.22.1/bin/cmake"
+          test -x "$CMAKE"
+          bash scripts/build-gl4es.sh
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Assemble debug plugin APK
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Validate APK contents and plugin metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libgl4es_114.so'
+          unzip -p "$apk" AndroidManifest.xml > /tmp/compiled-manifest.bin
+          "$ANDROID_SDK_ROOT/build-tools/35.0.0/aapt" dump xmltree "$apk" AndroidManifest.xml > /tmp/manifest-tree.txt
+          grep -F 'opengles2:libgl4es_114.so:libEGL.so' /tmp/manifest-tree.txt
+          grep -F 'LIBGL_BATCH=1' /tmp/manifest-tree.txt
+          file "$apk"
+
+      - name: Upload experimental APK and native library
+        uses: actions/upload-artifact@v4
+        with:
+          name: paunegro-gl4es-renderer-arm64-debug
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/src/main/jniLibs/arm64-v8a/libgl4es_114.so
+            third_party/licenses/GL4ES-LICENSE.txt
