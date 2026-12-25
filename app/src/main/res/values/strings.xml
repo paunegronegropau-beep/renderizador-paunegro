@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Paunegro GL4ES</string>
-    <string name="config">{\"displayName\":\"Paunegro GL4ES 1.8.9\",\"rendererId\":\"opengles2\",\"rendererGLPath\":\"**|libgl4es_114.so\",\"rendererEGLPath\":\"libEGL.so\",\"dlopenLibPaths\":[],\"env\":[],\"minMCVer\":\"1.8.9\",\"maxMCVer\":\"1.8.9\"}</string>
+<string name="app_name">Paunegro ANGLE (experimental)</string>
+<string name="config">{\"displayName\":\"Paunegro ANGLE + GL4ES 1.8.9\",\"rendererId\":\"opengles3\",\"rendererGLPath\":\"**|libgl4es_114.so\",\"rendererEGLPath\":\"**|libEGL_angle.so\",\"dlopenLibPaths\":[\"**|libGLESv2_angle.so\",\"**|libEGL_angle.so\"],\"env\":[{\"type\":\"NormalEnv\",\"key\":\"LIBGL_EGL\",\"value\":\"**|libEGL_angle.so\"},{\"type\":\"NormalEnv\",\"key\":\"LIBGL_GLES\",\"value\":\"**|libGLESv2_angle.so\"},{\"type\":\"NormalEnv\",\"key\":\"LIBGL_ES\",\"value\":\"2\"},{\"type\":\"NormalEnv\",\"key\":\"LIBGL_GL\",\"value\":\"21\"}],\"minMCVer\":\"1.8.9\",\"maxMCVer\":\"1.8.9\"}</string>
 </resources>
