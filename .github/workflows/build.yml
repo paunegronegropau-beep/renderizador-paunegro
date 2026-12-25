@@ -54,7 +54,13 @@ jobs:
           set -euo pipefail
           sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK path not set}}"
           export ANDROID_NDK_HOME="$sdk_root/ndk/27.2.12479018"
-          bash scripts/build-gl4es.sh
+          set +e
+          bash scripts/build-gl4es.sh > /tmp/native-build.log 2>&1
+          rc=$?
+          if [ "$rc" != "0" ]; then
+            python3 -c 'from pathlib import Path; s=Path("/tmp/native-build.log").read_text(errors="replace")[-9000:]; print("::error::"+s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit "$rc"
+          fi
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
