@@ -1,0 +1,52 @@
+name: Build Android renderer plugin
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 27.2.12479018
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android build tools
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
+      - name: Build GL4ES for arm64-v8a
+        run: bash scripts/build-gl4es.sh
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - name: Build installable debug APK
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK and native ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -l "$apk" | grep -Fq 'lib/arm64-v8a/libgl4es_114.so'
+          unzip -l "$apk" | grep -Fq 'assets/licenses/GL4ES-MIT.txt'
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump xmltree "$apk" AndroidManifest.xml | grep -Fq 'fclPlugin_V2'
+          echo 'Verified: signed debug APK, V2 plugin metadata, GL4ES arm64 library, and bundled MIT license.'
+      - name: Upload installable test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paunegro-GL4ES-ARM64-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
