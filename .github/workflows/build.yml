@@ -22,14 +22,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Static project checks
         run: python3 scripts/validate-project.py
 
       - name: Install pinned Android build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
 
       - name: Build pinned GL4ES native library
         shell: bash
@@ -37,8 +36,6 @@ jobs:
           set -euo pipefail
           sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK path not set}}"
           export ANDROID_NDK_HOME="$sdk_root/ndk/27.2.12479018"
-          export CMAKE="$sdk_root/cmake/3.22.1/bin/cmake"
-          test -x "$CMAKE"
           bash scripts/build-gl4es.sh
 
       - name: Set up Gradle 8.9
