@@ -58,7 +58,7 @@ jobs:
           bash scripts/build-gl4es.sh > /tmp/native-build.log 2>&1
           rc=$?
           if [ "$rc" != "0" ]; then
-            python3 -c 'from pathlib import Path; s=Path("/tmp/native-build.log").read_text(errors="replace")[-9000:]; print("::error::"+s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            python3 -c 'from pathlib import Path; t=Path("/tmp/native-build.log").read_text(errors="replace").splitlines(); idx=[i for i,line in enumerate(t) if "error:" in line or "Error " in line or "fatal" in line]; s="\n".join(t[j] for i in idx for j in range(max(0,i-1),min(len(t),i+4)))[-3000:]; print("::error::"+s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
             exit "$rc"
           fi
 
