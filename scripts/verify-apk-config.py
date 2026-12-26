@@ -22,7 +22,7 @@ expected = {"displayName":"Paunegro ANGLE + GL4ES 1.8.9","rendererId":"opengles3
 try:
     actual = json.loads(values[0])
 except json.JSONDecodeError as exc:
-    raise SystemExit(f"Compiled config is not valid JSON: {exc}")
+    raise SystemExit(f"Compiled config is not valid JSON: {exc}; captured value={values[0]!r}")
 if actual != expected:
     raise SystemExit("Unexpected APK renderer config")
 print("Compiled ANGLE config verified")
