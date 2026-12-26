@@ -18,7 +18,7 @@ for line in lines[starts[0] + 1:]:
 if len(values) != 1:
     raise SystemExit(f"Expected one compiled config value, found {len(values)}")
 
-expected = {"displayName":"Paunegro ANGLE + GL4ES 1.8.9 (experimental)","rendererId":"opengles3","rendererGLPath":"**|libgl4es_114.so","rendererEGLPath":"**|libEGL_angle.so","dlopenLibPaths":["**|libGLESv2_angle.so","**|libEGL_angle.so"],"env":[{"type":"NormalEnv","key":"LIBGL_EGL","value":"**|libEGL_angle.so"},{"type":"NormalEnv","key":"PAUNEGRO_ANGLE_GLES","value":"**|libGLESv2_angle.so"},{"type":"NormalEnv","key":"LIBGL_ES","value":"2"},{"type":"NormalEnv","key":"LIBGL_GL","value":"21"}],"minMCVer":"1.8.9","maxMCVer":"1.8.9"}
+expected = {"displayName":"Paunegro ANGLE + GL4ES 1.8.9 (FPS test: LIBGL_BATCH=1)","rendererId":"opengles3","rendererGLPath":"**|libgl4es_114.so","rendererEGLPath":"**|libEGL_angle.so","dlopenLibPaths":["**|libGLESv2_angle.so","**|libEGL_angle.so"],"env":[{"type":"NormalEnv","key":"LIBGL_EGL","value":"**|libEGL_angle.so"},{"type":"NormalEnv","key":"PAUNEGRO_ANGLE_GLES","value":"**|libGLESv2_angle.so"},{"type":"NormalEnv","key":"LIBGL_BATCH","value":"1"},{"type":"NormalEnv","key":"LIBGL_ES","value":"2"},{"type":"NormalEnv","key":"LIBGL_GL","value":"21"}],"minMCVer":"1.8.9","maxMCVer":"1.8.9"}
 try:
     actual = json.loads(values[0])
 except json.JSONDecodeError:
