@@ -10,7 +10,7 @@ O agrupamento pode gerar artefatos gráficos ou instabilidade em jogos/mods que 
 
 ## Baixar e instalar em paralelo
 
-1. Abra [GitHub Actions](../../actions/workflows/build.yml) e baixe `Paunegro-ANGLE-GL4ES-BATCH-FPS-test-debug` de uma execução concluída.
+1. Abra [GitHub Actions](https://github.com/paunegronegropau-beep/renderizador-paunegro/actions/workflows/build.yml) e baixe `Paunegro-ANGLE-GL4ES-BATCH-FPS-test-debug` de uma execução concluída.
 2. Instale o APK de debug. Seu `applicationId` é `com.movtery.zalithplugin.renderer.paunegro.gl4es.angle.batchfps`, diferente do renderer ANGLE existente, então pode ficar instalado ao lado dele.
 3. No ZalithLauncher 2.9.3, selecione **Paunegro ANGLE + GL4ES 1.8.9 (FPS test: LIBGL_BATCH=1)** para Forge 1.8.9 e use um perfil de jogo separado.
 4. Compare em condições equivalentes com o renderer original e observe FPS e possíveis falhas visuais. Build concluído não comprova funcionamento no celular nem ganho de FPS.
