@@ -22,6 +22,18 @@ jobs:
         with:
           gradle-version: "8.9"
       - run: gradle --no-daemon :app:assembleDebug
+      - name: Diagnose packaged APK inventory
+        if: always()
+        shell: bash
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          if [ -s "$apk" ]; then
+            inventory="$(unzip -Z1 "$apk" | grep -E "^(lib/arm64-v8a/|assets/licenses/)" | tr \"\n\" " \" || true)"
+            echo "::notice title=APK packaged libraries and licenses::$inventory"
+            printf "%s\n" "$inventory" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice title=APK packaged libraries and licenses::APK was not produced"
+          fi
       - name: Verify APK contents and config
         shell: bash
         run: |
