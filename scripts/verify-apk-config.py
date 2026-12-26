@@ -11,10 +11,10 @@ values = []
 for line in lines[starts[0] + 1:]:
     if re.match(r"^\s*(?:resource\s+0x|type\s+)", line):
         break
-    # aapt2 appends a separate (Raw: ...) field; capture only the first quoted value.
-    match = re.match(r"^\s*\([^)]*\)\s+(\"(?:\\\\.|[^\"\\\\])*\")", line)
+    # AAPT2 writes the resource value verbatim inside the outer quotes.
+    match = re.fullmatch(r'\s*\([^)]*\)\s+"(.*)"\s*', line)
     if match:
-        values.append(json.loads(match.group(1)))
+        values.append(match.group(1))
 if len(values) != 1:
     raise SystemExit(f"Expected one compiled config value, found {len(values)}")
 
