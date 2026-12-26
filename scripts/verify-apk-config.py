@@ -18,11 +18,17 @@ for line in lines[starts[0] + 1:]:
 if len(values) != 1:
     raise SystemExit(f"Expected one compiled config value, found {len(values)}")
 
-expected = {"displayName":"Paunegro ANGLE + GL4ES 1.8.9","rendererId":"opengles3","rendererGLPath":"**|libgl4es_114.so","rendererEGLPath":"**|libEGL_angle.so","dlopenLibPaths":["**|libGLESv2_angle.so","**|libEGL_angle.so"],"env":[{"type":"NormalEnv","key":"LIBGL_EGL","value":"**|libEGL_angle.so"},{"type":"NormalEnv","key":"LIBGL_GLES","value":"**|libGLESv2_angle.so"},{"type":"NormalEnv","key":"LIBGL_ES","value":"2"},{"type":"NormalEnv","key":"LIBGL_GL","value":"21"}],"minMCVer":"1.8.9","maxMCVer":"1.8.9"}
+expected = {"displayName":"Paunegro ANGLE + GL4ES 1.8.9 (experimental)","rendererId":"opengles3","rendererGLPath":"**|libgl4es_114.so","rendererEGLPath":"**|libEGL_angle.so","dlopenLibPaths":["**|libGLESv2_angle.so","**|libEGL_angle.so"],"env":[{"type":"NormalEnv","key":"LIBGL_EGL","value":"**|libEGL_angle.so"},{"type":"NormalEnv","key":"PAUNEGRO_ANGLE_GLES","value":"**|libGLESv2_angle.so"},{"type":"NormalEnv","key":"LIBGL_ES","value":"2"},{"type":"NormalEnv","key":"LIBGL_GL","value":"21"}],"minMCVer":"1.8.9","maxMCVer":"1.8.9"}
 try:
     actual = json.loads(values[0])
-except json.JSONDecodeError as exc:
-    raise SystemExit(f"Compiled config is not valid JSON: {exc}; captured value={values[0]!r}")
+except json.JSONDecodeError:
+    # Some aapt2 versions escape the quotes in string8 output; decode that
+    # representation once, then parse the embedded renderer JSON.
+    try:
+        decoded = json.loads('"' + values[0] + '"')
+        actual = json.loads(decoded)
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"Compiled config is not valid JSON: {exc}; captured value={values[0]!r}")
 if actual != expected:
     raise SystemExit("Unexpected APK renderer config")
 print("Compiled ANGLE config verified")

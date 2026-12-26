@@ -29,6 +29,9 @@ if "#include <ctype.h>" not in s:
  if marker not in s: raise SystemExit("Missing safe patch point")
  p.write_text(s.replace(marker,marker+"#include <ctype.h>\n",1))
 PY
+# Keep the GLES override private to this experiment: Zalith's bridge also reads
+# LIBGL_GLES as an EGL candidate, so a GLES path there can trigger invalid EGL symbols.
+python3 "$ROOT/scripts/patch-gl4es-angle-env.py" "$TMP_ROOT/gl4es"
 "$NDK_BUILD" NDK_PROJECT_PATH="$TMP_ROOT/gl4es" APP_BUILD_SCRIPT="$TMP_ROOT/gl4es/Android.mk" APP_ABI=arm64-v8a APP_PLATFORM=android-21 APP_OPTIM=release NDK_LIBS_OUT="$ROOT/app/src/main/jniLibs"
 test -s "$ROOT/app/src/main/jniLibs/arm64-v8a/libgl4es_114.so"
 # ndk-build owns NDK_LIBS_OUT and can clear it; install ANGLE only after it finishes.
