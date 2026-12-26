@@ -13,7 +13,11 @@ ANGLE_ZIP="$TMP_ROOT/angle.zip"
 curl -fLsS --retry 3 https://github.com/abnormalmaps/build-angle/releases/download/angle-bb10246/angle-android-arm64.zip -o "$ANGLE_ZIP"
 echo "005916441d314e4e6c81371e9a7911d85a9567029a7bf895d01f8f09b3027b80  $ANGLE_ZIP" | sha256sum -c -
 mkdir -p "$TMP_ROOT/angle"; unzip -oq "$ANGLE_ZIP" -d "$TMP_ROOT/angle"
-for lib in libEGL_angle.so libGLESv2_angle.so; do cp "$TMP_ROOT/angle/arm64/lib/$lib" "$ROOT/app/src/main/jniLibs/arm64-v8a/$lib"; readelf -h "$ROOT/app/src/main/jniLibs/arm64-v8a/$lib" | grep -Eq "Machine:.*AArch64"; done
+for lib in libEGL_angle.so libGLESv2_angle.so; do
+  angle_lib="$TMP_ROOT/angle/arm64/lib/$lib"
+  [ -s "$angle_lib" ] || { echo "ANGLE library missing: $angle_lib" >&2; exit 1; }
+  readelf -h "$angle_lib" | grep -Eq "Machine:.*AArch64" || { echo "ANGLE library is not AArch64: $angle_lib" >&2; exit 1; }
+done
 curl -fLsS --retry 3 "https://codeload.github.com/PojavLauncherTeam/gl4es-114-extra/tar.gz/$REVISION" -o "$TMP_ROOT/gl4es.tar.gz"
 tar -xzf "$TMP_ROOT/gl4es.tar.gz" -C "$TMP_ROOT/gl4es" --strip-components=1
 cp "$TMP_ROOT/gl4es/LICENSE" "$ROOT/app/src/main/assets/licenses/GL4ES-MIT.txt"
@@ -27,3 +31,8 @@ if "#include <ctype.h>" not in s:
 PY
 "$NDK_BUILD" NDK_PROJECT_PATH="$TMP_ROOT/gl4es" APP_BUILD_SCRIPT="$TMP_ROOT/gl4es/Android.mk" APP_ABI=arm64-v8a APP_PLATFORM=android-21 APP_OPTIM=release NDK_LIBS_OUT="$ROOT/app/src/main/jniLibs"
 test -s "$ROOT/app/src/main/jniLibs/arm64-v8a/libgl4es_114.so"
+# ndk-build owns NDK_LIBS_OUT and can clear it; install ANGLE only after it finishes.
+for lib in libEGL_angle.so libGLESv2_angle.so; do
+  cp "$TMP_ROOT/angle/arm64/lib/$lib" "$ROOT/app/src/main/jniLibs/arm64-v8a/$lib"
+  test -s "$ROOT/app/src/main/jniLibs/arm64-v8a/$lib"
+done
