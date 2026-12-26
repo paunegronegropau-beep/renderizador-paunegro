@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
       - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
@@ -20,22 +20,38 @@ jobs:
       - run: bash scripts/build-gl4es.sh
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
       - run: gradle --no-daemon :app:assembleDebug
       - name: Verify APK contents and config
+        shell: bash
         run: |
           set -euo pipefail
           apk=app/build/outputs/apk/debug/app-debug.apk
-          test -s "$apk"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
-          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libgl4es_114.so'
-          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libEGL_angle.so'
-          unzip -l "$apk" | grep -F 'lib/arm64-v8a/libGLESv2_angle.so'
-          unzip -l "$apk" | grep -F 'assets/licenses/ANGLE-BSD.txt'
-          unzip -l "$apk" | grep -F 'assets/licenses/GL4ES-MIT.txt'
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" | grep -F 'com.movtery.zalithplugin.renderer.paunegro.gl4es.angle'
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt"
-          python3 scripts/verify-apk-config.py "$RUNNER_TEMP/resources.txt"
+          fail() { echo "::error title=APK verification failed::$1"; echo "FAILED ASSERTION: $1" >&2; exit 1; }
+          test -s "$apk" || fail "APK missing or empty: $apk"
+          if ! "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"; then fail "apksigner rejected the generated APK"; fi
+          entries="$(unzip -Z1 "$apk")" || fail "Could not read APK ZIP directory"
+          for expected in lib/arm64-v8a/libgl4es_114.so lib/arm64-v8a/libEGL_angle.so lib/arm64-v8a/libGLESv2_angle.so assets/licenses/ANGLE-BSD.txt assets/licenses/GL4ES-MIT.txt; do
+            if ! grep -Fxq -- "$expected" <<< "$entries"; then
+              echo "::error title=APK verification failed::Required APK entry missing: $expected"
+              printf "APK entries found:\n%s\n" "$entries" >&2
+              exit 1
+            fi
+          done
+          badging="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk")" || fail "aapt could not read APK package metadata"
+          if ! grep -Fq com.movtery.zalithplugin.renderer.paunegro.gl4es.angle <<< "$badging"; then
+            echo "::error title=APK verification failed::Unexpected application ID in APK badging"
+            printf "aapt badging output:\n%s\n" "$badging" >&2
+            exit 1
+          fi
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt" || fail "aapt2 could not dump compiled APK resources"
+          if ! config_result="$(python3 scripts/verify-apk-config.py "$RUNNER_TEMP/resources.txt" 2>&1)"; then
+            echo "::error title=APK config assertion failed::Renderer config mismatch; verifier details follow"
+            printf "%s\n" "$config_result" >&2
+            exit 1
+          fi
+          printf "%s\n" "$config_result"
+          echo "APK signature, required native libraries/licenses, application ID, and renderer config verified."
       - uses: actions/upload-artifact@v4
         with:
           name: Paunegro-ANGLE-GL4ES-ARM64-experimental-debug
