@@ -1,4 +1,4 @@
-name: Build Android ANGLE experiment
+name: Build Android ANGLE batch FPS test
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -53,7 +53,7 @@ jobs:
             fi
           done
           badging="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk")" || fail "aapt could not read APK package metadata"
-          if ! grep -Fq com.movtery.zalithplugin.renderer.paunegro.gl4es.angle <<< "$badging"; then
+          if ! grep -Fq com.movtery.zalithplugin.renderer.paunegro.gl4es.angle.batchfps <<< "$badging"; then
             echo "::error title=APK verification failed::Unexpected application ID in APK badging"
             printf "aapt badging output:\n%s\n" "$badging" >&2
             exit 1
@@ -69,7 +69,7 @@ jobs:
           echo "APK signature, required native libraries/licenses, application ID, and renderer config verified."
       - uses: actions/upload-artifact@v4
         with:
-          name: Paunegro-ANGLE-GL4ES-ARM64-experimental-debug
+          name: Paunegro-ANGLE-GL4ES-BATCH-FPS-test-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
