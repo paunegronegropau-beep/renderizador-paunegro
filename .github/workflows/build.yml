@@ -57,6 +57,7 @@ jobs:
             exit 1
           fi
           "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt" || fail "aapt2 could not dump compiled APK resources"
+          python3 -c 'import re,sys; s=open(sys.argv[1]).read().splitlines(); i=next((j for j,l in enumerate(s) if re.search(r"resource 0x[0-9a-fA-F]+ string/config",l)),None); print("::notice title=Raw config dump::"+repr(s[i+1:i+4])) if i is not None else None' "$RUNNER_TEMP/resources.txt"
           if ! config_result="$(python3 scripts/verify-apk-config.py "$RUNNER_TEMP/resources.txt" 2>&1)"; then
             echo "::error title=APK config assertion failed::$config_result"
             printf "%s\n" "$config_result" >&2
