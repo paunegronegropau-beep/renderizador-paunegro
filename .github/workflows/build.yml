@@ -28,12 +28,11 @@ jobs:
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           if [ -s "$apk" ]; then
-            mapfile -t paths < <(unzip -Z1 "$apk" | grep -E ^(lib/arm64-v8a/|assets/licenses/) || true)
-            inventory="${paths[*]}"
-            echo "::notice title=APK packaged libraries and licenses::$inventory"
+            inventory=$(unzip -Z1 "$apk" | paste -sd, -)
+            echo "::notice title=APK packaged file inventory::$inventory"
             printf "%s\n" "$inventory" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::notice title=APK packaged libraries and licenses::APK was not produced"
+            echo "::notice title=APK packaged file inventory::APK was not produced"
           fi
       - name: Verify APK contents and config
         shell: bash
