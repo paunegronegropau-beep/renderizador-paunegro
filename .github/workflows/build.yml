@@ -58,7 +58,7 @@ jobs:
           fi
           "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt" || fail "aapt2 could not dump compiled APK resources"
           if ! config_result="$(python3 scripts/verify-apk-config.py "$RUNNER_TEMP/resources.txt" 2>&1)"; then
-            echo "::error title=APK config assertion failed::Renderer config mismatch; verifier details follow"
+            echo "::error title=APK config assertion failed::$config_result"
             printf "%s\n" "$config_result" >&2
             exit 1
           fi
